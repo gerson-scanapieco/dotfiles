@@ -18,11 +18,11 @@ A mixed audience gets the non-technical document with technical depth in collaps
 
 ## Lead with the answer
 
-Put the conclusion before the reasoning: at the top of the document, at the top of each section and at the start of each paragraph. Readers skim, and many stop after the first lines. If they stop early, they should leave with the most important thing.
+Use the inverted pyramid: the conclusion comes before the reasoning, at the top of the document, at the top of each section and at the start of each paragraph. Readers skim, and many stop after the first lines. If they stop early, they should leave with the most important thing.
 
-- The document opens with a summary of one to three sentences that answers the reader's question or states the decision.
-- Each section's first sentence is its point. The rest supports it.
-- Headings carry the message: "Search is slow because it scans every note" tells the reader something; "Search performance" does not.
+- **The 15-second test**: the first paragraph holds the core answer, the system summary or the conclusion. Within 15 seconds a reader knows whether they are in the right document and what it says.
+- **Informative headings**: headings carry the message. "How authentication tokens expire" or "Search is slow because it scans every note" tells the reader something; "Details", "Overview" or "Search performance" does not. Read in order, the headings form a table of contents that tells the story on its own.
+- **Front-loaded paragraphs**: the first sentence of every paragraph states its point, and the rest supports it. A skimmer who reads only first sentences still absorbs every takeaway.
 
 Bends for: tutorials and guides, where the order of steps is the structure. Even then, say what the reader will achieve before step one.
 
@@ -43,21 +43,24 @@ Use the simplest word that is accurate.
 - **Jargon**: for non-technical readers, replace technical terms with what they mean ("the server checks your password" instead of "the auth middleware validates the credential"). If a term is unavoidable, define it inline in a few words the first time, and consider a short glossary in a collapsible section when there are more than three.
 - **Internal names**: names of services, teams, tickets and code modules mean nothing outside the team. For non-technical readers describe what the thing does ("the service that sends emails"). For technical readers, name it and say what it does on first mention.
 - **Acronyms**: spell out on first use unless the audience uses the acronym more than the full form (API for engineers, URL for everyone).
-- **One term per concept**: pick one name for each concept and use it everywhere. Switching between "workspace", "account" and "organization" for the same thing makes readers think there are three things.
-- **Weasel words**: cut "basically", "simply", "just", "obviously", "clearly", "very", "quite", "really". They add length and, for "simply" and "obviously", make readers who find it hard feel stupid.
+- **Strict terminology**: pick one term for each concept and never vary it for stylistic flair. If an entity is a "workspace" in the first section, it is not a "project" or "tenant" in the third: readers assume different words mean different things. Repetition is a feature here, not a flaw.
+- **Minimizing words**: delete "simply", "just", "easily", "obviously" and "clearly". When a step breaks for the reader, these words add friction and make the document feel condescending.
+- **Filler words**: cut "basically", "very", "quite", "really". They add length without meaning.
 
 ## Short and active
 
 - **Sentences**: aim for under 25 words. One idea per sentence. Split sentences joined by "and", "which" or semicolons when each half stands alone.
-- **Paragraphs**: one point per paragraph, two to four sentences, five at most.
-- **Active voice**: "The job retries failed payments" instead of "Failed payments are retried by the job". Readers need to know who does what. Passive is fine when the actor is unknown or irrelevant.
+- **Paragraphs**: one point per paragraph, three to four lines at most as rendered. A longer paragraph is a wall of text: split it, or turn it into a list or a table.
+- **Visual rhythm**: alternate short paragraphs with bullet lists for unordered items, numbered lists for sequential steps, and tables for comparisons across several variables, so the page never shows a solid block of prose.
+- **Active voice and direct verbs**: name the actor performing the action. "The load balancer routes traffic to Region B" instead of "Traffic is routed by the load balancer". Readers need to know who does what. Passive is fine only when the actor is unknown or irrelevant.
 - **Verbs over nouns**: "We decided" instead of "A decision was made"; "configure" instead of "perform the configuration of".
 - **Positive form**: "Keep the key private" instead of "Do not fail to keep the key private".
 
 ## Concrete before abstract
 
-Explain an idea with a real example first, then generalize. Abstractions are easier to accept once the reader has seen one instance.
+Pair every abstract rule or conceptual claim with a concrete example. Abstractions are easier to accept once the reader has seen one instance, and one good example often replaces three paragraphs of prose.
 
+- Choose the example by audience: a real payload or code snippet for technical readers, a user scenario for everyone else ("When Ana uploads a 2 GB video, ...").
 - Use examples from this project or product, not foo/bar or generic users.
 - Use real numbers with units and context: "about 3 seconds for a 10 000-note account", not "slow for large accounts".
 - One good analogy can unlock a concept for non-technical readers. Use at most one per concept, make sure it does not mislead on the point that matters, and drop it if the plain explanation already works.

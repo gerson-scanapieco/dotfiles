@@ -138,7 +138,8 @@ Use the house callout kinds from `styleguide.md`. One per screen at most, or the
 ### Headings
 
 - Two levels in the body (H2 and H3), rarely a third. A deeper hierarchy means the document should be split.
-- Headings are statements or questions, not labels, except for the fixed sections of a skeleton (Summary, Open questions).
+- Headings are statements or questions, not labels ("How authentication tokens expire", not "Details" or "Overview"), except for the fixed sections of a skeleton (Summary, Open questions).
+- Read alone and in order, the headings tell the document's story like a table of contents. If they do not, fix the headings or the order of the sections.
 - A section with fewer than two paragraphs under an H2 probably belongs inside a neighbouring section.
 
 ## Length

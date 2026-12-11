@@ -20,7 +20,8 @@ Use one when the reader needs to hold several things in mind at once and see how
 
 Rules of thumb:
 - An explainer has a big-picture diagram near the top. A concept with moving parts has one. A decision or trade-off rarely needs one beyond a comparison table.
-- One diagram per idea. If a diagram needs more than about seven nodes, split it into an overview and zoomed-in diagrams, or group nodes into labelled subgraphs.
+- One job per diagram: it shows one idea at one level of abstraction. Do not mix levels, such as services next to the classes inside one of them, or user steps next to database tables. Show another level in a separate diagram.
+- If a diagram needs more than about seven nodes, split it into an overview and zoomed-in diagrams, or group nodes into labelled subgraphs.
 - Every diagram is introduced by the text before it and followed by a caption that states its takeaway ("Every refund passes through the bank batch, which runs once a night"), never a label ("Figure 1: Refund flow").
 
 ## The visual language
@@ -37,7 +38,8 @@ Consistency lets readers transfer what they learned from one diagram to the next
 | A failure or error path | Any shape, dashed red arrow into it | `danger` |
 
 - **Direction**: processes and data flow left to right; hierarchies top to bottom.
-- **Labels**: sentence case, short, in the reader's vocabulary. For non-technical readers, "Payment service" or "Sends receipts", not `PaymentSvc`. Label arrows with what moves or happens ("sends receipt"), not with protocol names, unless the audience is technical and the protocol matters.
+- **Labels**: sentence case, short, in the reader's vocabulary. For non-technical readers, "Payment service" or "Sends receipts", not `PaymentSvc`.
+- **Arrows**: label every arrow with a verb phrase describing the data flow or control flow ("sends webhook", "queries read replica", "sends receipt"). No unlabelled lines. Use protocol names only when the audience is technical and the protocol matters.
 - **Color means something**: use color only for the roles above. If color carries any other meaning, add a legend. Never rely on color alone: pair it with shape, line style or a label.
 - **Highlight the point**: when a diagram shows a whole system but the document is about one path, color that path `primary` and leave the rest `neutral`.
 - **No decoration**: no shadows, gradients, 3D, clip art or icons that do not carry meaning.

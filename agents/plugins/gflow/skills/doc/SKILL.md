@@ -67,24 +67,30 @@ For documents longer than about two screens, or when the audience or purpose was
 
 Load `references/writing.md`, `references/styleguide.md` and `references/visuals.md`, and write the document following them. The non-negotiables:
 
-1. **Answer first.** The summary at the top answers the reader's question. Everything after it is support.
-2. **One idea per section, one point per paragraph.** Short paragraphs. No walls of text.
-3. **Match the audience.** For non-technical readers, no unexplained jargon and no code. For technical readers, precise terms and real names, still without filler.
-4. **Pick components by the shape of the information** (see `references/structure.md`): tables for items that share attributes, diagrams for flows and relationships, collapsible sections for detail only some readers need, lists only for short parallel items.
-5. **Present tense, current state.** Describe how things are, not how they came to be, unless the history is the point.
-6. **Concrete over abstract.** A real example from this project beats a general explanation.
-7. **Follow the house style** in `references/styleguide.md` so this document looks like every other one this skill produces.
+1. **Inverted pyramid.** The first paragraph holds the core answer or conclusion, so a reader knows within 15 seconds whether they are in the right document. Every section and every paragraph also leads with its point.
+2. **Informative headings.** Headings say something ("How authentication tokens expire", not "Details"), and read in order they tell the story on their own.
+3. **Tight visual rhythm.** One point per paragraph, three to four lines at most. Bullets for unordered items, numbered lists for steps, tables for multi-variable comparisons. No walls of text.
+4. **Match the audience.** For non-technical readers, no unexplained jargon and no code. For technical readers, precise terms and real names, still without filler.
+5. **Precise language.** Active voice with a named actor, one term per concept used everywhere, and no minimizing words ("simply", "just", "easily", "obviously").
+6. **Concrete examples.** Pair every abstract rule or claim with a real payload, code snippet or user scenario from this project.
+7. **Pick components by the shape of the information** (see `references/structure.md`): tables for items that share attributes, diagrams for flows and relationships, collapsible sections for detail only some readers need, lists only for short parallel items.
+8. **Diagrams do one job.** One level of abstraction per diagram, every arrow labelled with a verb ("sends webhook").
+9. **Present tense, current state.** Describe how things are, not how they came to be, unless the history is the point.
+10. **Follow the house style** in `references/styleguide.md` so this document looks like every other one this skill produces.
 
 ## Phase 5: Self-review
 
 Before publishing, re-read the document as the target reader and fix what fails. Do this as a separate pass, not while writing.
 
-- Does the summary alone tell the reader what they most need?
-- Can a reader who reads only the headings and the first sentence of each section follow the argument?
-- Is any paragraph longer than five sentences, or any list item longer than one line? Split it, or turn it into a table or a section.
-- Is there a term the audience might not know that is not defined? Is any term used for two things, or two terms used for one?
+- After 15 seconds on the first paragraph, does a reader know what the document says and whether it is for them?
+- Do the headings alone, in order, tell the story? Is any heading a vague label such as "Overview" or "Details"?
+- Can a reader who reads only the first sentence of each paragraph follow the argument?
+- Is any paragraph longer than four lines, or any list item longer than one line? Split it, or turn it into a table or a section.
+- Is there a term the audience might not know that is not defined? Is any concept called by two names, or one name used for two concepts?
+- Is there passive voice that hides who acts, or a minimizing word ("simply", "just", "easily", "obviously")?
+- Does every abstract claim have a concrete example next to it?
 - Is anything said twice? Is any sentence there only to sound thorough?
-- Does every diagram earn its place and match the text?
+- Does every diagram earn its place, match the text, stay at one level of abstraction, and label every arrow with a verb?
 - Is every claim backed by your research? Is anything stated more confidently than the evidence allows?
 - Does it follow the house style (headings, callouts, tables, terminology, diagram palette)?
 
