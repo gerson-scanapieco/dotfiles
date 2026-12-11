@@ -1,9 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How a refund reaches the customer's bank</title>
+<script>
+(function () {
+  var theme;
+  try { theme = localStorage.getItem('doc-theme'); } catch (e) {}
+  if (!theme) theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.classList.add('js');
+})();
+</script>
 <style>
 :root {
   --bg: #ffffff;
@@ -15,6 +24,7 @@
   --accent: #4f46e5;
   --accent-soft: #eef2ff;
   --accent-text: #1e1b4b;
+  --shadow: 0 6px 20px rgba(15, 15, 15, 0.06);
 
   --blue-bg: #eff6ff;   --blue-bd: #3b82f6;
   --gray-bg: #f4f4f5;   --gray-bd: #a1a1aa;
@@ -30,59 +40,63 @@
 
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --measure: 70ch;
+  --measure: 720px;
+  --rail: 220px;
   --radius: 10px;
   --space: 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111113;
-    --surface: #1a1a1e;
-    --border: #2e2e33;
-    --text: #ececef;
-    --muted: #a1a1aa;
-    --faint: #71717a;
-    --accent: #818cf8;
-    --accent-soft: #1e1b4b;
-    --accent-text: #e0e7ff;
+[data-theme="dark"] {
+  --bg: #111113;
+  --surface: #1a1a1e;
+  --border: #2e2e33;
+  --text: #ececef;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+  --accent: #818cf8;
+  --accent-soft: #1e1b4b;
+  --accent-text: #e0e7ff;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
-    --blue-bg: #0f1d33;   --blue-bd: #60a5fa;
-    --gray-bg: #1f1f23;   --gray-bd: #71717a;
-    --green-bg: #0b2620;  --green-bd: #34d399;
-    --yellow-bg: #2a1f0a; --yellow-bd: #fbbf24;
-    --red-bg: #2c1212;    --red-bd: #f87171;
+  --blue-bg: #0f1d33;   --blue-bd: #60a5fa;
+  --gray-bg: #1f1f23;   --gray-bd: #71717a;
+  --green-bg: #0b2620;  --green-bd: #34d399;
+  --yellow-bg: #2a1f0a; --yellow-bd: #fbbf24;
+  --red-bg: #2c1212;    --red-bd: #f87171;
 
-    --dg-primary-fill: #1e1b4b;  --dg-primary-stroke: #818cf8;  --dg-primary-text: #e0e7ff;
-    --dg-neutral-fill: #27272a;  --dg-neutral-stroke: #a1a1aa;  --dg-neutral-text: #f4f4f5;
-    --dg-external-fill: #111113; --dg-external-stroke: #71717a; --dg-external-text: #d4d4d8;
-    --dg-store-fill: #0b2620;    --dg-store-stroke: #34d399;    --dg-store-text: #d1fae5;
-    --dg-danger-fill: #2c1212;   --dg-danger-stroke: #f87171;   --dg-danger-text: #fee2e2;
-  }
+  --dg-primary-fill: #1e1b4b;  --dg-primary-stroke: #818cf8;  --dg-primary-text: #e0e7ff;
+  --dg-neutral-fill: #27272a;  --dg-neutral-stroke: #a1a1aa;  --dg-neutral-text: #f4f4f5;
+  --dg-external-fill: #111113; --dg-external-stroke: #71717a; --dg-external-text: #d4d4d8;
+  --dg-store-fill: #0b2620;    --dg-store-stroke: #34d399;    --dg-store-text: #d1fae5;
+  --dg-danger-fill: #2c1212;   --dg-danger-stroke: #f87171;   --dg-danger-text: #fee2e2;
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font: 17px/1.65 var(--font);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
 }
-main { max-width: var(--measure); margin: 0 auto; padding: calc(var(--space) * 8) calc(var(--space) * 3) calc(var(--space) * 12); }
-main > .wide { max-width: min(100vw - 48px, 1000px); margin-left: 50%; transform: translateX(-50%); width: max-content; }
+.page { display: grid; grid-template-columns: minmax(0, var(--measure)); justify-content: center; column-gap: calc(var(--space) * 8); padding: calc(var(--space) * 8) calc(var(--space) * 3) calc(var(--space) * 12); }
+main { min-width: 0; }
 
 h1, h2, h3 { line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 h1 { font-size: 2.1rem; margin: 0 0 calc(var(--space) * 1.5); }
-h2 { font-size: 1.45rem; margin: calc(var(--space) * 7) 0 calc(var(--space) * 1.5); padding-top: calc(var(--space) * 2); border-top: 1px solid var(--border); }
-h3 { font-size: 1.12rem; margin: calc(var(--space) * 4) 0 var(--space); }
+h2 { font-size: 1.45rem; margin: calc(var(--space) * 6) 0 calc(var(--space) * 1.5); scroll-margin-top: calc(var(--space) * 3); }
+h3 { font-size: 1.12rem; margin: calc(var(--space) * 4) 0 var(--space); scroll-margin-top: calc(var(--space) * 3); }
 p, ul, ol { margin: 0 0 calc(var(--space) * 2); }
 li { margin: calc(var(--space) * 0.5) 0; }
 li::marker { color: var(--faint); }
 a { color: var(--accent); text-underline-offset: 3px; }
 strong { font-weight: 650; }
-hr { border: 0; border-top: 1px solid var(--border); margin: calc(var(--space) * 5) 0; }
+
+.theme-toggle { display: none; position: fixed; top: 16px; right: 16px; z-index: 20; align-items: center; gap: 6px; font: 500 0.8rem var(--font); color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+.js .theme-toggle { display: inline-flex; }
+.theme-toggle:hover { color: var(--text); border-color: var(--faint); }
 
 .meta { color: var(--muted); font-size: 0.92rem; margin-bottom: calc(var(--space) * 4); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .meta > span + span::before { content: "·"; margin-right: 10px; color: var(--faint); }
@@ -136,7 +150,7 @@ pre .add { color: var(--green-bd); }
 pre .del { color: var(--red-bd); }
 
 figure { margin: calc(var(--space) * 4) 0; }
-figure svg { display: block; width: 100%; height: auto; max-height: 520px; }
+figure svg, .diagram .canvas svg { display: block; width: 100%; height: auto; max-height: 520px; }
 figcaption { color: var(--muted); font-size: 0.92rem; margin-top: calc(var(--space) * 1.5); text-align: center; }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: calc(var(--space) * 2); margin: calc(var(--space) * 3) 0; }
@@ -144,6 +158,31 @@ figcaption { color: var(--muted); font-size: 0.92rem; margin-top: calc(var(--spa
 .stat .value { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .stat .value small { font-size: 0.95rem; font-weight: 500; color: var(--muted); margin-left: 2px; }
 .stat .what { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+.diagram { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: calc(var(--space) * 3) 0 calc(var(--space) * 4); background: var(--bg); box-shadow: var(--shadow); }
+.diagram .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.diagram .title { font-size: 0.88rem; font-weight: 600; }
+.diagram .hint { display: block; font-size: 0.78rem; font-weight: 400; color: var(--faint); }
+.diagram .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.segmented { display: inline-flex; background: var(--surface); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+.segmented button, .diagram .fs { font: 500 0.8rem var(--font); color: var(--muted); background: transparent; border: 0; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+.segmented button:hover, .diagram .fs:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--bg); color: var(--accent); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.segmented button:disabled { opacity: 0.4; cursor: default; }
+.diagram .fs { background: var(--surface); border: 1px solid var(--border); }
+.diagram .canvas { overflow-x: auto; }
+.diagram figcaption { margin-top: 10px; }
+.diagram .caption-panel { margin-top: 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.92rem; color: var(--muted); min-height: 3.2em; }
+.diagram .caption-panel .tag { display: inline-block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 8px; margin-right: 8px; border-radius: 4px; color: var(--accent); background: var(--accent-soft); vertical-align: 1px; }
+.diagram .steps { margin: 14px 0 0; color: var(--muted); font-size: 0.92rem; }
+.diagram.ready .steps { display: none; }
+.diagram:fullscreen { display: flex; flex-direction: column; justify-content: center; border-radius: 0; padding: 32px; overflow: auto; }
+.diagram:fullscreen .canvas svg { max-height: 70vh; max-width: 1200px; margin: 0 auto; }
+.diagram [data-step], .diagram [data-scenario] { transition: opacity 0.25s; }
+.diagram .dim { opacity: 0.18; }
+.diagram .current .dg-arrow { stroke: var(--accent); stroke-dasharray: 6 6; animation: dg-flow 1.1s linear infinite; }
+.diagram .current .dg-head { fill: var(--accent); }
+.diagram .current .dg-edge { fill: var(--accent); font-weight: 600; }
 
 .dg-primary { fill: var(--dg-primary-fill); stroke: var(--dg-primary-stroke); stroke-width: 2; }
 .dg-neutral { fill: var(--dg-neutral-fill); stroke: var(--dg-neutral-stroke); stroke-width: 1.5; }
@@ -153,60 +192,75 @@ figcaption { color: var(--muted); font-size: 0.92rem; margin-top: calc(var(--spa
 .dg-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .dg-arrow.danger { stroke: var(--dg-danger-stroke); stroke-dasharray: 5 4; }
 .dg-head { fill: var(--muted); }
+.dg-head.danger { fill: var(--dg-danger-stroke); }
 .dg-label { font: 600 14px var(--font); fill: var(--text); text-anchor: middle; dominant-baseline: middle; }
+.dg-sub { font: 11px var(--mono); fill: var(--muted); text-anchor: middle; dominant-baseline: middle; }
 .dg-edge { font: 13px var(--font); fill: var(--muted); text-anchor: middle; }
+.dg-lifeline { stroke: var(--faint); stroke-width: 1.2; stroke-dasharray: 4 4; }
 .dg-primary + .dg-label, .dg-label.primary { fill: var(--dg-primary-text); }
-.dg-flow { stroke-dasharray: 6 10; animation: dg-flow 1.6s linear infinite; }
-@keyframes dg-flow { to { stroke-dashoffset: -32; } }
+.dg-flow { stroke: var(--accent); stroke-dasharray: 6 6; animation: dg-flow 1.1s linear infinite; }
+.dg-flow.danger { stroke: var(--dg-danger-stroke); }
+@keyframes dg-flow { to { stroke-dashoffset: -24; } }
 
-.stepper [data-step] { transition: opacity 0.25s, filter 0.25s; }
-.stepper.running [data-step]:not(.active) { opacity: 0.25; }
-.stepper .controls { display: flex; align-items: center; gap: 12px; margin-top: calc(var(--space) * 2); }
-.stepper button { font: 600 0.88rem var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
-.stepper button:hover { border-color: var(--accent); }
-.stepper button:disabled { opacity: 0.4; cursor: default; }
-.stepper .caption { flex: 1; color: var(--muted); font-size: 0.94rem; min-height: 1.5em; }
-.stepper ol.steps { margin-top: calc(var(--space) * 2); }
-.stepper.js ol.steps { display: none; }
+.tabs { margin: calc(var(--space) * 2) 0 calc(var(--space) * 3); }
+.tabs .tablist { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: calc(var(--space) * 1.5); }
+.tabs .tablist button { font: 600 0.88rem var(--font); color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 12px; cursor: pointer; }
+.tabs .tablist button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs:not(.ready) .tab::before { content: attr(data-label); display: block; font-weight: 600; font-size: 0.88rem; color: var(--muted); margin-top: var(--space); }
+.tabs.ready .tab:not(.active) { display: none; }
+.tabs .tab > :first-child { margin-top: 0; }
 
-nav.toc { font-size: 0.92rem; margin: 0 0 calc(var(--space) * 4); }
-nav.toc ol { padding-left: 20px; margin: 0; }
-nav.toc li { margin: 2px 0; }
-nav.toc a { color: var(--muted); text-decoration: none; }
-nav.toc a:hover { color: var(--accent); }
+aside.toc { display: none; }
+aside.toc .inner { position: sticky; top: calc(var(--space) * 8); max-height: calc(100vh - 96px); overflow-y: auto; font-size: 0.86rem; line-height: 1.4; }
+aside.toc .title { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); margin: 0 0 var(--space); }
+aside.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
+aside.toc li { margin: 0; }
+aside.toc a { display: block; padding: 5px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; transition: color 0.15s, border-color 0.15s; }
+aside.toc a.h3 { padding-left: 24px; }
+aside.toc a:hover { color: var(--text); }
+aside.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+@media (min-width: 1140px) {
+  .page { grid-template-columns: minmax(0, var(--measure)) var(--rail); }
+  aside.toc { display: block; }
+}
 
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  main { padding-top: calc(var(--space) * 4); }
+  .page { padding-top: calc(var(--space) * 8); }
   h1 { font-size: 1.7rem; }
-  main > .wide { width: auto; max-width: none; margin-left: 0; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 @media print {
   body { font-size: 11pt; }
-  main { max-width: none; padding: 0; }
+  .page { display: block; padding: 0; }
+  .theme-toggle, aside.toc, .tabs .tablist, .diagram .controls, .diagram .caption-panel { display: none !important; }
+  .diagram { box-shadow: none; }
+  .diagram.ready .steps { display: block; }
+  .diagram .dim { opacity: 1; }
+  .tabs.ready .tab { display: block; }
+  .tabs.ready .tab::before { content: attr(data-label); display: block; font-weight: 600; }
   details { border: 0; background: none; }
   details > .body { padding-left: 0; }
   details:not([open]) > .body { display: block; }
-  .stepper .controls { display: none; }
-  .stepper.js ol.steps { display: block; }
-  .stepper.running [data-step] { opacity: 1 !important; }
   h2 { break-after: avoid; }
-  figure, table, .callout { break-inside: avoid; }
+  figure, table, .callout, .diagram { break-inside: avoid; }
 }
 </style>
 </head>
 <body>
+<button class="theme-toggle" type="button" aria-label="Switch color theme"></button>
+<div class="page">
 <main>
 
 <header>
   <h1>How a refund reaches the customer's bank</h1>
   <div class="meta">
-    <span>For: Support team</span>
+    <span>For: Engineers new to Payments</span>
     <span>Owner: Payments</span>
     <span>11 Dec 2026</span>
     <span><span class="badge accepted">Accepted</span></span>
@@ -214,16 +268,8 @@ nav.toc a:hover { color: var(--accent); }
 </header>
 
 <div class="callout summary">
-  <p><span class="label">Summary</span> A refund issued before 6 pm reaches the customer's bank the next business day. The delay comes from the nightly bank batch, not from our system, so support cannot speed it up.</p>
+  <p><span class="label">Summary</span> A refund issued before 6 pm reaches the customer's bank the next business day. The delay comes from the nightly bank batch, not from our system, so nothing on our side can speed it up.</p>
 </div>
-
-<nav class="toc" aria-label="Contents">
-  <ol>
-    <li><a href="#flow">Every refund goes through the nightly batch</a></li>
-    <li><a href="#parts">Three parts handle a refund</a></li>
-    <li><a href="#limits">What can delay a refund</a></li>
-  </ol>
-</nav>
 
 <div class="stats">
   <div class="stat"><div class="value">1<small>day</small></div><div class="what">Typical time to the customer's bank</div></div>
@@ -231,116 +277,353 @@ nav.toc a:hover { color: var(--accent); }
   <div class="stat"><div class="value">99.6<small>%</small></div><div class="what">Refunds settled on the first try</div></div>
 </div>
 
-<h2 id="flow">Every refund goes through the nightly batch</h2>
+<h2>Every refund waits for the nightly batch</h2>
 
-<p>When an agent issues a refund, our system records it right away, but the money only moves when the bank batch runs at night.</p>
+<p>Our system records a refund within seconds, but the money moves only when the bank batch runs at 6 pm.</p>
 
-<div class="stepper">
-  <figure>
-    <svg viewBox="0 0 804 112" role="img" aria-label="A refund moves from the support app to the refund service, waits in the nightly batch, then reaches the customer's bank">
+<div class="diagram" data-scenarios="normal:Normal flow|rejected:Bank rejects">
+  <div class="bar"><span class="title">Refund flow and the rejected path</span></div>
+  <div class="canvas">
+    <svg viewBox="0 0 760 180" role="img" aria-label="The support app creates a refund in the refund service, which queues it in the nightly batch, which sends it to the customer's bank. A rejected refund returns from the bank to the refund service.">
       <title>Refund flow</title>
       <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 1L10 5L0 9z"/></marker>
+        <marker id="head-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head danger" d="M0 1L10 5L0 9z"/></marker>
       </defs>
-      <g data-step="1">
-        <rect class="dg-neutral" x="8" y="32" width="140" height="56" rx="10"/>
-        <text class="dg-label" x="78" y="60">Support app</text>
+      <g data-scenario="normal">
+        <rect class="dg-neutral" x="16" y="84" width="120" height="64" rx="10"/>
+        <text class="dg-label" x="76" y="116">Support app</text>
       </g>
-      <g data-step="2">
-        <path class="dg-arrow" d="M148 60H224" marker-end="url(#arrow)"/>
-        <text class="dg-edge" x="186" y="48">creates</text>
-        <rect class="dg-primary" x="224" y="32" width="140" height="56" rx="10"/>
-        <text class="dg-label primary" x="294" y="60">Refund service</text>
+      <rect class="dg-primary" x="216" y="84" width="120" height="64" rx="10"/>
+      <text class="dg-label primary" x="276" y="116">Refund service</text>
+      <g data-scenario="normal">
+        <path class="dg-store" d="M416 92a60 10 0 0 0 120 0v48a60 10 0 0 1-120 0z M416 92a60 10 0 0 1 120 0"/>
+        <text class="dg-label" x="476" y="122">Nightly batch</text>
       </g>
-      <g data-step="3">
-        <path class="dg-arrow dg-flow" d="M364 60H440" marker-end="url(#arrow)"/>
-        <text class="dg-edge" x="402" y="48">queues</text>
-        <path class="dg-store" d="M440 40a70 10 0 0 0 140 0v40a70 10 0 0 1-140 0z M440 40a70 10 0 0 1 140 0"/>
-        <text class="dg-label" x="510" y="66">Nightly batch</text>
+      <rect class="dg-external" x="616" y="84" width="120" height="64" rx="10"/>
+      <text class="dg-label" x="676" y="116">Customer's bank</text>
+      <g data-scenario="normal">
+        <path class="dg-arrow dg-flow" d="M136 116H212" marker-end="url(#head)"/>
+        <text class="dg-edge" x="174" y="104">creates</text>
+        <path class="dg-arrow dg-flow" d="M336 116H412" marker-end="url(#head)"/>
+        <text class="dg-edge" x="374" y="104">queues</text>
+        <path class="dg-arrow dg-flow" d="M536 116H612" marker-end="url(#head)"/>
+        <text class="dg-edge" x="574" y="104">sends</text>
       </g>
-      <g data-step="4">
-        <path class="dg-arrow" d="M580 60H656" marker-end="url(#arrow)"/>
-        <text class="dg-edge" x="618" y="48">sends</text>
-        <rect class="dg-external" x="656" y="32" width="140" height="56" rx="10"/>
-        <text class="dg-label" x="726" y="60">Customer's bank</text>
+      <g data-scenario="rejected">
+        <path class="dg-arrow dg-flow danger" d="M676 84C676 28 276 28 276 80" marker-end="url(#head-danger)"/>
+        <text class="dg-edge" x="476" y="32">returns rejected refund</text>
       </g>
     </svg>
-    <figcaption>The batch is the only slow step: everything before it takes seconds.</figcaption>
-  </figure>
+  </div>
+  <figcaption>The batch is the only slow step: everything before it takes seconds.</figcaption>
   <ol class="steps">
-    <li data-caption>An agent issues the refund in the support app.</li>
-    <li data-caption>The refund service records it and confirms to the agent within seconds.</li>
-    <li data-caption>The refund waits in the nightly batch, which collects every refund issued before 6 pm.</li>
-    <li data-caption>The bank receives the batch overnight and credits the customer the next business day.</li>
+    <li data-caption="normal"><strong>Normal flow:</strong> the refund service records the refund as <code>PENDING</code>, the nightly batch sends it, and the bank credits the customer the next business day.</li>
+    <li data-caption="rejected"><strong>Bank rejects:</strong> the money returns within 3 to 5 days and the refund moves to <code>RETURNED</code>. Payments then asks the customer for new bank details.</li>
   </ol>
 </div>
 
-<h2 id="parts">Three parts handle a refund</h2>
+<h2>A refund moves through five steps</h2>
+
+<p>The agent gets an answer at step 3; the bank hears about the refund only at step 5, hours later.</p>
+
+<div class="diagram">
+  <div class="bar"><span class="title">Refund sequence</span></div>
+  <div class="canvas">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Sequence of a refund across the agent, refund service, database, batch job and bank">
+      <title>Refund sequence</title>
+      <defs>
+        <marker id="seq-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 1L10 5L0 9z"/></marker>
+      </defs>
+      <rect class="dg-external" x="12" y="12" width="112" height="36" rx="8"/><text class="dg-label" x="68" y="31">Agent</text>
+      <rect class="dg-primary" x="152" y="12" width="128" height="36" rx="8"/><text class="dg-label primary" x="216" y="31">Refund service</text>
+      <rect class="dg-store" x="308" y="12" width="112" height="36" rx="8"/><text class="dg-label" x="364" y="31">Database</text>
+      <rect class="dg-neutral" x="448" y="12" width="112" height="36" rx="8"/><text class="dg-label" x="504" y="31">Batch job</text>
+      <rect class="dg-external" x="588" y="12" width="120" height="36" rx="8"/><text class="dg-label" x="648" y="31">Bank</text>
+      <line class="dg-lifeline" x1="68" y1="48" x2="68" y2="290"/>
+      <line class="dg-lifeline" x1="216" y1="48" x2="216" y2="290"/>
+      <line class="dg-lifeline" x1="364" y1="48" x2="364" y2="290"/>
+      <line class="dg-lifeline" x1="504" y1="48" x2="504" y2="290"/>
+      <line class="dg-lifeline" x1="648" y1="48" x2="648" y2="290"/>
+      <g data-step="1"><text class="dg-edge" x="142" y="80">POST /refunds</text><path class="dg-arrow" d="M70 90H212" marker-end="url(#seq-head)"/></g>
+      <g data-step="2"><text class="dg-edge" x="290" y="124">inserts PENDING</text><path class="dg-arrow" d="M218 134H360" marker-end="url(#seq-head)"/></g>
+      <g data-step="3"><text class="dg-edge" x="142" y="168">201 Created</text><path class="dg-arrow" d="M214 178H72" marker-end="url(#seq-head)"/></g>
+      <g data-step="4"><text class="dg-edge" x="434" y="212">fetches PENDING</text><path class="dg-arrow" d="M502 222H368" marker-end="url(#seq-head)"/></g>
+      <g data-step="5"><text class="dg-edge" x="576" y="256">sends batch file</text><path class="dg-arrow" d="M506 266H644" marker-end="url(#seq-head)"/></g>
+    </svg>
+  </div>
+  <ol class="steps">
+    <li data-caption>The agent issues the refund; the support app sends <code>POST /refunds</code>.</li>
+    <li data-caption>The refund service stores it as <code>PENDING</code>. From here the refund cannot be lost.</li>
+    <li data-caption>The service answers <code>201 Created</code>, and the agent can tell the customer the expected date.</li>
+    <li data-caption>At 18:00 UTC the batch job reads every <code>PENDING</code> refund.</li>
+    <li data-caption>The bank receives the batch file and credits customers the next business day.</li>
+  </ol>
+</div>
+
+<h2>What can delay a refund</h2>
 
 <div class="table-wrap">
   <table>
-    <thead><tr><th>Part</th><th>What it does</th><th>Who owns it</th></tr></thead>
+    <thead><tr><th>Situation</th><th>Effect</th><th>What to do</th></tr></thead>
     <tbody>
-      <tr><td>Support app</td><td>Where agents issue refunds and see their status</td><td>Support tools team</td></tr>
-      <tr><td>Refund service</td><td>Checks the refund is allowed and records it</td><td>Payments</td></tr>
-      <tr><td>Nightly batch</td><td>Sends all of the day's refunds to the bank at once</td><td>Payments</td></tr>
+      <tr><td>Issued after 6 pm</td><td><span class="ok">One extra day</span></td><td>Tell the customer the expected date</td></tr>
+      <tr><td>Weekend or bank holiday</td><td><span class="ok">Waits for the next business day</span></td><td>Tell the customer the expected date</td></tr>
+      <tr><td>Bank rejects the refund</td><td><span class="bad">Returns to us in 3 to 5 days</span></td><td>Escalate to Payments</td></tr>
     </tbody>
   </table>
 </div>
+
+<h3>A rejected refund comes back to us</h3>
+
+<p>When the bank rejects a refund, usually because the account is closed, the money returns to us and the refund moves to <code>RETURNED</code>. Payments then contacts the customer for new bank details.</p>
 
 <details>
   <summary><span class="kind">Technical details:</span> how the batch is scheduled</summary>
   <div class="body">
-    <p>The batch job runs at 18:00 UTC and picks up every refund in the <code>pending</code> state.</p>
+    <p>The batch job runs at 18:00 UTC and picks up every refund in the <code>PENDING</code> state.</p>
+    <div class="tabs">
+      <div class="tab" data-label="Schedule">
 <pre><code>schedule: "0 18 * * *"
-job: RefundBatchWorker</code></pre>
+job: RefundBatchJob</code></pre>
+      </div>
+      <div class="tab" data-label="Queued refund">
+<pre><code>{
+  "id": "rf_8241",
+  "amount_cents": 4200,
+  "status": "PENDING"
+}</code></pre>
+      </div>
+    </div>
   </div>
 </details>
 
-<h2 id="limits">What can delay a refund</h2>
-
-<div class="table-wrap">
-  <table>
-    <thead><tr><th>Situation</th><th>Effect</th><th>What support can do</th></tr></thead>
-    <tbody>
-      <tr><td>Issued after 6 pm</td><td><span class="ok">One extra day</span></td><td>Tell the customer the expected date</td></tr>
-      <tr><td>Weekend or bank holiday</td><td><span class="ok">Waits for the next business day</span></td><td>Tell the customer the expected date</td></tr>
-      <tr><td>Bank rejects the refund</td><td><span class="bad">Refund returns to us in 3 to 5 days</span></td><td>Escalate to Payments</td></tr>
-    </tbody>
-  </table>
-</div>
-
 <div class="callout warning">
-  <p><span class="label">Warning</span> Issuing the same refund twice to "speed it up" sends the money twice. Check the refund status first.</p>
+  <p><span class="label">Warning</span> Issuing the same refund twice sends the money twice. Check the refund status before issuing another one.</p>
 </div>
 
 </main>
+<aside class="toc" aria-label="On this page"></aside>
+</div>
 <script>
-document.querySelectorAll('.stepper').forEach(function (stepper) {
-  var parts = Array.prototype.slice.call(stepper.querySelectorAll('[data-step]'));
-  var captions = Array.prototype.slice.call(stepper.querySelectorAll('[data-caption]')).map(function (li) { return li.textContent; });
-  var total = parts.reduce(function (max, el) { return Math.max(max, +el.dataset.step); }, 0);
-  if (!total) return;
-  var current = 0;
-  var controls = document.createElement('div');
-  controls.className = 'controls';
-  controls.innerHTML = '<button type="button" data-prev>Back</button><span class="caption" aria-live="polite"></span><button type="button" data-next>Start</button>';
-  stepper.appendChild(controls);
-  stepper.classList.add('js');
-  var prev = controls.querySelector('[data-prev]');
-  var next = controls.querySelector('[data-next]');
-  var caption = controls.querySelector('.caption');
-  function render() {
-    stepper.classList.toggle('running', current > 0);
-    parts.forEach(function (el) { el.classList.toggle('active', +el.dataset.step <= current); });
-    caption.textContent = current ? current + ' / ' + total + ' — ' + (captions[current - 1] || '') : 'Step through the flow.';
-    prev.disabled = current === 0;
-    next.textContent = current === 0 ? 'Start' : current === total ? 'Show all' : 'Next';
+(function () {
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var toggle = $('.theme-toggle');
+  function paintToggle() {
+    toggle.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️ Light' : '🌙 Dark';
   }
-  next.addEventListener('click', function () { current = current === total ? 0 : current + 1; render(); });
-  prev.addEventListener('click', function () { current = Math.max(0, current - 1); render(); });
-  render();
-});
+  if (toggle) {
+    paintToggle();
+    toggle.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('doc-theme', next); } catch (e) {}
+      paintToggle();
+    });
+  }
+
+  var headings = $$('main h2, main h3');
+  var links = [];
+  var rail = $('aside.toc');
+  if (rail && headings.length >= 2) {
+    var used = {};
+    links = headings.map(function (h) {
+      if (!h.id) {
+        var base = h.textContent.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+        var id = base, n = 2;
+        while (used[id] || document.getElementById(id)) id = base + '-' + n++;
+        h.id = id;
+      }
+      used[h.id] = true;
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      a.className = h.tagName.toLowerCase();
+      return a;
+    });
+    var inner = document.createElement('div');
+    inner.className = 'inner';
+    inner.innerHTML = '<p class="title">On this page</p><ol></ol>';
+    links.forEach(function (a) { var li = document.createElement('li'); li.appendChild(a); $('ol', inner).appendChild(li); });
+    rail.appendChild(inner);
+    var spy = function () {
+      var current = 0;
+      headings.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) current = i; });
+      links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+    };
+    document.addEventListener('scroll', spy, { passive: true });
+    spy();
+  }
+
+  $$('.tabs').forEach(function (tabs) {
+    var panels = $$(':scope > .tab', tabs);
+    if (panels.length < 2) return;
+    var list = document.createElement('div');
+    list.className = 'tablist';
+    list.setAttribute('role', 'tablist');
+    var buttons = panels.map(function (panel, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.textContent = panel.dataset.label || 'Tab ' + (i + 1);
+      b.addEventListener('click', function () { select(i); });
+      list.appendChild(b);
+      panel.setAttribute('role', 'tabpanel');
+      return b;
+    });
+    function select(index) {
+      panels.forEach(function (p, i) { p.classList.toggle('active', i === index); });
+      buttons.forEach(function (b, i) { b.setAttribute('aria-selected', String(i === index)); });
+    }
+    tabs.insertBefore(list, tabs.firstChild);
+    tabs.classList.add('ready');
+    select(0);
+  });
+
+  $$('.diagram').forEach(function (card) {
+    var svg = $('.canvas svg', card);
+    if (!svg) return;
+    var scenarios = (card.dataset.scenarios || '').split('|').filter(Boolean).map(function (s) {
+      var p = s.split(':');
+      return { key: p[0], label: p[1] || p[0] };
+    });
+    var captions = $$('.steps [data-caption]', card);
+    var stepEls = $$('[data-step]', svg);
+    var total = stepEls.reduce(function (m, el) { return Math.max(m, +el.dataset.step); }, 0);
+    var state = { scenario: scenarios.length ? scenarios[0].key : null, step: 0 };
+    var timer = null;
+    var controls = document.createElement('div');
+    controls.className = 'controls';
+    var hints = [];
+
+    var scenarioButtons = scenarios.map(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (i + 1) + '. ' + s.label;
+      b.addEventListener('click', function () { state.scenario = s.key; render(); });
+      return b;
+    });
+    if (scenarioButtons.length) {
+      var seg = document.createElement('div');
+      seg.className = 'segmented';
+      scenarioButtons.forEach(function (b) { seg.appendChild(b); });
+      controls.appendChild(seg);
+      hints.push('switch scenarios');
+    }
+
+    var prev, next, play;
+    function stop() {
+      if (!timer) return;
+      clearInterval(timer);
+      timer = null;
+      play.textContent = '▶ Play';
+      play.setAttribute('aria-pressed', 'false');
+    }
+    function advance() {
+      if (state.step >= total) { stop(); return; }
+      state.step += 1;
+      render();
+    }
+    if (total) {
+      var stepSeg = document.createElement('div');
+      stepSeg.className = 'segmented';
+      stepSeg.innerHTML = '<button type="button">← Back</button><button type="button">Next →</button><button type="button">▶ Play</button>';
+      prev = stepSeg.children[0]; next = stepSeg.children[1]; play = stepSeg.children[2];
+      prev.addEventListener('click', function () { stop(); state.step = Math.max(0, state.step - 1); render(); });
+      next.addEventListener('click', function () { stop(); state.step = state.step >= total ? 0 : state.step + 1; render(); });
+      play.addEventListener('click', function () {
+        if (timer) { stop(); return; }
+        if (state.step >= total) state.step = 0;
+        play.textContent = '⏸ Pause';
+        play.setAttribute('aria-pressed', 'true');
+        advance();
+        timer = setInterval(advance, 2600);
+      });
+      if (reduceMotion) play.remove();
+      controls.appendChild(stepSeg);
+      hints.push('step through it');
+    }
+
+    if (card.requestFullscreen) {
+      var fs = document.createElement('button');
+      fs.type = 'button';
+      fs.className = 'fs';
+      fs.textContent = '⤢ Full screen';
+      fs.addEventListener('click', function () {
+        if (document.fullscreenElement === card) document.exitFullscreen(); else card.requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', function () {
+        fs.textContent = document.fullscreenElement === card ? '⤡ Exit full screen' : '⤢ Full screen';
+      });
+      controls.appendChild(fs);
+    }
+
+    var bar = $('.bar', card);
+    if (bar) {
+      var title = $('.title', bar);
+      if (title && hints.length) {
+        var hint = document.createElement('span');
+        hint.className = 'hint';
+        var text = hints.join(', or ');
+        hint.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+        title.appendChild(hint);
+      }
+      bar.appendChild(controls);
+    }
+
+    var panel = null;
+    if (captions.length) {
+      panel = document.createElement('div');
+      panel.className = 'caption-panel';
+      panel.setAttribute('aria-live', 'polite');
+      $('.steps', card).parentNode.insertBefore(panel, $('.steps', card));
+    }
+
+    function caption(tag, li, fallback) {
+      if (!panel) return;
+      panel.innerHTML = '';
+      var t = document.createElement('span');
+      t.className = 'tag';
+      t.textContent = tag;
+      panel.appendChild(t);
+      if (li) {
+        var copy = li.cloneNode(true);
+        if (copy.firstElementChild && copy.firstElementChild.tagName === 'STRONG' && copy.firstChild === copy.firstElementChild) copy.firstElementChild.remove();
+        Array.prototype.slice.call(copy.childNodes).forEach(function (c) { panel.appendChild(c); });
+      }
+      else panel.appendChild(document.createTextNode(fallback));
+    }
+
+    function render() {
+      scenarioButtons.forEach(function (b, i) { b.setAttribute('aria-pressed', String(scenarios[i].key === state.scenario)); });
+      if (state.scenario) {
+        $$('[data-scenario]', svg).forEach(function (el) {
+          el.classList.toggle('dim', el.dataset.scenario.split(' ').indexOf(state.scenario) === -1);
+        });
+      }
+      stepEls.forEach(function (el) {
+        var n = +el.dataset.step;
+        el.classList.toggle('current', state.step > 0 && n === state.step);
+        el.classList.toggle('dim', state.step > 0 && n > state.step);
+      });
+      if (prev) { prev.disabled = state.step === 0; next.textContent = state.step >= total ? '↺ Restart' : 'Next →'; }
+
+      if (total) {
+        if (state.step) caption('Step ' + state.step + ' of ' + total, captions[state.step - 1]);
+        else caption('Overview', null, 'Press Next or Play to walk through the ' + total + ' steps.');
+      } else if (state.scenario) {
+        var label = scenarios.filter(function (s) { return s.key === state.scenario; })[0].label;
+        caption(label, captions.filter(function (li) { return li.dataset.caption === state.scenario; })[0]);
+      }
+    }
+
+    card.classList.add('ready');
+    render();
+  });
+})();
 </script>
 </body>
 </html>

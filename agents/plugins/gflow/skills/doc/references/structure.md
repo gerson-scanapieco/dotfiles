@@ -102,9 +102,10 @@ Choose by the shape of the information, not by habit.
 | Steps that happen in order | Numbered list, or a flow diagram when there are branches | Prose with "then... then..." |
 | Items that each need explaining | One subsection per item, with a heading, or a table when the explanations share attributes | A bulleted list of paragraphs |
 | Items that share attributes (options, components, endpoints, roles, plans) | Table: one row per item, one column per attribute | Repeated paragraphs or nested lists |
-| A comparison between options | Table with options as columns and criteria as rows | Pros and cons lists per option |
+| Two or more approaches, protocols or states compared across several criteria (throughput, durability, operational overhead) | Always a table, with options as columns and criteria as rows, so readers scan both ways | Prose paragraphs or pros and cons lists per option |
 | Relationships, flows, architecture, state changes, timelines | Diagram (see `visuals.md`) | A paragraph describing boxes and arrows |
-| Detail that only some readers need (technical internals, evidence, edge cases, glossary, raw data) | Collapsible section with a descriptive title | Inline text that every reader must wade through |
+| Detail that only some readers need: deep tangents such as full JSON schemas, mathematical proofs, legacy compatibility notes, technical internals, evidence, edge cases, glossary, raw data | Collapsible section with a descriptive title (progressive disclosure) | Inline text that every reader must wade through |
+| The same content in parallel variants (request and response, one example per language or platform, per-plan settings) | Tabs in HTML; one collapsible per variant elsewhere | Repeating near-identical blocks one after another |
 | A warning, a key fact or a decision the reader must not miss | Callout, at most one per screen | Bold text in the middle of a paragraph |
 | A number that tells the story | Large stat or a table cell, with its unit and comparison | A number buried in a sentence |
 | Code, commands, config | Code block with language, short excerpt only (technical readers) | Inline code longer than a few words; code for non-technical readers |
@@ -123,6 +124,10 @@ Choose by the shape of the information, not by habit.
 - Order rows by what matters to the reader (importance, sequence, frequency), not alphabetically, unless the table is a lookup reference.
 - For comparisons, say the verdict in words ("Fast: under 50 ms") rather than only checkmarks or ratings.
 - More than about six columns does not fit on a page; split or transpose it.
+
+### Rhythm
+
+Change medium every two to three paragraphs: follow prose with a diagram, a concrete example, a list or a table. Three dense paragraphs in a row is the limit; four is a wall.
 
 ### Collapsible sections
 

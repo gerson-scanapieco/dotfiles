@@ -51,7 +51,7 @@ Use the simplest word that is accurate.
 
 - **Sentences**: aim for under 25 words. One idea per sentence. Split sentences joined by "and", "which" or semicolons when each half stands alone.
 - **Paragraphs**: one point per paragraph, three to four lines at most as rendered. A longer paragraph is a wall of text: split it, or turn it into a list or a table.
-- **Visual rhythm**: alternate short paragraphs with bullet lists for unordered items, numbered lists for sequential steps, and tables for comparisons across several variables, so the page never shows a solid block of prose.
+- **Visual rhythm**: change medium every two to three paragraphs. Alternate short paragraphs with diagrams, concrete examples, bullet lists for unordered items, numbered lists for sequential steps, and tables for comparisons across several variables, so the page never shows a solid block of prose.
 - **Active voice and direct verbs**: name the actor performing the action. "The load balancer routes traffic to Region B" instead of "Traffic is routed by the load balancer". Readers need to know who does what. Passive is fine only when the actor is unknown or irrelevant.
 - **Verbs over nouns**: "We decided" instead of "A decision was made"; "configure" instead of "perform the configuration of".
 - **Positive form**: "Keep the key private" instead of "Do not fail to keep the key private".

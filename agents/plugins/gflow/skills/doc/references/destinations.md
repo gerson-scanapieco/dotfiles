@@ -12,18 +12,18 @@ How to publish to each destination. The content and the house style stay the sam
 
 ## HTML file
 
-1. Copy `assets/template.html` to the output path and replace the example content inside `<main>`. Keep the `<style>` and `<script>` blocks intact; add document-specific CSS only when a component is missing, using the existing tokens.
+1. Copy `assets/template.html` to the output path and replace the example content inside `<main>`. Keep the page wrapper, the empty `<aside class="toc">`, and the `<style>` and `<script>` blocks intact: the script sets the light or dark theme and its toggle, builds the "On this page" rail from the H2 and H3 headings, and wires up diagram cards and tabs. Add document-specific CSS only when a component is missing, using the existing tokens.
 2. Output path: the path the developer gave; otherwise the harness scratchpad or the system temp directory, named `<kebab-case-title>.html`. Never inside a repository unless asked.
 3. Self-contained: no external fonts, scripts, stylesheets or images. Inline SVG for diagrams; embed bitmaps as data URLs only if they are small.
 4. HTML-escape everything that came from source material (code, ticket text, names).
-5. Open it in the default browser (`open` on macOS, `xdg-open` on Linux) when the environment allows, and check light mode, dark mode and phone width if a browser tool such as `agent-browser` is available.
+5. Open it in the default browser (`open` on macOS, `xdg-open` on Linux) when the environment allows, and check both themes (with the toggle), every diagram's controls, and phone width if a browser tool such as `agent-browser` is available.
 
 To host it, ask where: a GitHub Gist, a static site, an internal file share. Do not upload to a public host without explicit approval.
 
 ## Notion
 
 1. Before writing content, read the Notion-flavored markdown spec from the Notion MCP (`notion://docs/notion-flavored-markdown-spec`) and follow it exactly. Do not invent syntax.
-2. Map the house style: Summary and other callouts to native callouts with the kind's icon and color; collapsible sections to toggles; diagrams to `mermaid` code blocks; tables to native tables.
+2. Map the house style: Summary and other callouts to native callouts with the kind's icon and color; collapsible sections to toggles; diagrams to `mermaid` code blocks; tables to native tables. For documents longer than three sections, add a table of contents block after the summary if the spec supports one.
 3. Put the title in the page's title property, not the content. Set the page icon to a single emoji that fits the topic, or none.
 4. Parent: the page or database the developer named. Without one, follow the Notion server's instructions (a private draft) and offer to move it.
 5. For large pages, create the page and then append sections in follow-up updates if a single request is too large.

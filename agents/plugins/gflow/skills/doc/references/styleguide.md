@@ -13,7 +13,7 @@ Every document this skill produces follows these rules, whatever the destination
 | Numbers | Digits for 10 and above and for anything with a unit; thin grouping for thousands; always a unit | 3 seconds, 12 000 notes, 40 ms |
 | Bold | Only for the key term in a sentence or the label at the start of a list item, at most once per paragraph | **Retries** happen three times. |
 | Italics | Only for introducing a term being defined | A *webhook* is a message one system sends another when something happens. |
-| Inline code | Only for literal names a technical reader will type or search for | `RefundWorker`, `config/billing.yml` |
+| Monospace | Strictly for literal system artifacts: API fields, config keys, file paths, CLI commands, status codes, exact enum states, code identifiers. Never for emphasis or for conceptual nouns (the refund service, a webhook) | `amount_cents`, `config/billing.yml`, `gh pr view`, `404`, `PENDING`, `RefundWorker` |
 | Links | Descriptive text, never "here" or a bare URL | See the [refund runbook](https://example.com) |
 | Emoji | Only as callout icons and status badges. Never in headings or prose | |
 | Status | One of a fixed set, shown as a badge or bold label | `Draft`, `Proposed`, `Accepted`, `Superseded`; `On track`, `At risk`, `Off track` |
@@ -44,6 +44,19 @@ The callout's first word is its label in bold, then the content: **Summary** Ref
 - Title pattern: `<Kind>: <what is inside>`, where kind is one of Technical details, Evidence, Example, Glossary, Background, Reference. Example: "Technical details: how retries are scheduled".
 - Content inside follows all the same rules.
 - When the destination has no collapsible element, move the content to an "Appendix" section at the end, with each item as an H3, and link to it from where it would have been.
+
+## Page layout
+
+These rules govern how the page breathes. The HTML template implements them; for other destinations, apply what the destination allows.
+
+| Rule | Why | In HTML |
+|---|---|---|
+| Keep prose lines at 60 to 80 characters | Wider lines make the eye travel too far on the return sweep and tire the reader | The main column is 720px (`--measure`). Do not widen it; let tables scroll inside it instead |
+| Give every document longer than three sections an "On this page" outline of its H2 and H3 headings | Experienced readers rarely read explanations top to bottom; they jump straight to the section they need, such as failure modes | The template builds a sticky right-hand rail from the headings automatically and highlights the current section. Never write it by hand |
+| Use a left navigation tree only for a set of related pages | A single document needs only its own outline | Add a `<nav>` listing the sibling pages when publishing several linked HTML pages |
+| Put generous whitespace above each H2 (32 to 48px) | Whitespace is a cognitive reset: it tells the reader one sub-concept is done before the next begins | H2 has a 48px top margin. Do not add dividers or empty paragraphs between sections |
+| Offer light and dark themes | Readers work in both, and a document that ignores their setting is tiring to read | The template starts in the reader's system theme, has a toggle in the top-right corner, and remembers the choice. Use only the CSS variables so every component follows the theme |
+| Change medium every two to three paragraphs | Consecutive blocks of dense prose lose readers | Follow prose with a diagram, an example, a list or a table |
 
 ## Diagrams
 
@@ -79,8 +92,10 @@ Exact syntax lives in `destinations.md`; this table is the intent.
 |---|---|---|---|---|---|
 | Summary and other callouts | `.callout` with kind class | Native callout with the kind's icon and color | Blockquote starting with icon and bold label | GitHub alert (`[!IMPORTANT]` Summary, `[!NOTE]` Note, `[!TIP]` Decision, `[!WARNING]` Warning, `[!CAUTION]` Risk); plain blockquote with label elsewhere | One-cell table shaded in the kind's color, with bold label |
 | Collapsible section | `<details>` | Toggle block | `>>>` collapsible | `<details><summary>` | Appendix section |
+| Tabs (parallel variants) | `.tabs` | One toggle per variant | One collapsible per variant | One `<details>` per variant | One H3 per variant in the appendix |
+| "On this page" outline | Automatic sticky rail | Table of contents block, if the spec supports it | None (Linear shows its own outline) | None (GitHub shows its own outline) | Inserted table of contents |
 | Diagram | Inline SVG | Mermaid code block | Mermaid code block, image if it does not render | Mermaid code block | Rendered PNG image |
 | Status badge | `.badge` with status class | Bold label (or a select property in a database) | Bold label | Bold label | Bold label |
 | Metadata line | `.meta` under the title | Muted paragraph under the title | Paragraph under the title | Italic paragraph under the title | Gray paragraph under the title |
 | Stat | `.stat` card | Callout or table cell | Table cell | Table cell | Table cell |
-| Animation | `.stepper` or CSS animation | Static diagram plus numbered steps | Static diagram plus numbered steps | Static diagram plus numbered steps | Static image plus numbered steps |
+| Animated diagram (steps, scenarios, flow) | `.diagram` card | Static diagram plus numbered steps | Static diagram plus numbered steps | Static diagram plus numbered steps | Static image plus numbered steps |

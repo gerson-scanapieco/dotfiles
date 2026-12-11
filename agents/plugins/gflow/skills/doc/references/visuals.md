@@ -68,7 +68,7 @@ Check the syntax before publishing: render it locally with `npx -y @mermaid-js/m
 
 HTML documents embed diagrams as inline SVG so they stay self-contained, sharp at any size and themable:
 - For flowcharts, sequences and state diagrams, write Mermaid first and render it to SVG with the Mermaid CLI, then inline the SVG. If the CLI is not available, hand-write the SVG.
-- For illustrations, hand-write the SVG. Use the `.dg-*` classes from `assets/template.html` (`dg-primary`, `dg-neutral`, `dg-external`, `dg-store`, `dg-danger`, `dg-arrow`, `dg-label`) instead of hard-coded colors, so the diagram follows light and dark mode.
+- For illustrations, hand-write the SVG. Use the `.dg-*` classes from `assets/template.html` (`dg-primary`, `dg-neutral`, `dg-external`, `dg-store`, `dg-danger`, `dg-arrow`, `dg-head`, `dg-label`, `dg-sub`, `dg-edge`, `dg-lifeline`, `dg-flow`) instead of hard-coded colors, so the diagram follows the light and dark themes.
 - Give every SVG a `viewBox`, `role="img"`, a `<title>` and an `aria-label` that says what the diagram shows. Wrap it in `<figure>` with a `<figcaption>` stating the takeaway.
 - Lay out on a grid (multiples of 8), align nodes, keep at least 24 px between them, and keep text at 14 px or larger.
 
@@ -88,14 +88,16 @@ Use an illustration for a concept that is easier to see than to read: an analogy
 
 Animation is for change over time: a request moving through services, a state machine advancing, data being transformed, a before and after. Never for decoration.
 
-| Use | Pattern |
-|---|---|
-| A process with distinct steps the reader should follow one at a time | **Stepper**: the `.stepper` component in the template. Each step highlights part of the diagram and shows one sentence. The reader controls the pace |
-| Something continuous (a flow of messages, a queue filling and draining) | **Loop**: a slow CSS animation (`dg-flow` class on an SVG path, or a moving dot), 3 to 8 seconds per cycle |
-| A before and after | **Toggle**: two states of one diagram, switched by a button |
+Animated diagrams live in a **diagram card**: the `.diagram` component in the template. The card has a title bar, the SVG, an optional caption, and an ordered list of captions (`.steps`). The script adds the controls, a hint, a full-screen button and a caption panel. Without JavaScript, and in print, the captions show as a plain numbered list under the diagram.
+
+| Use | Pattern | Markup |
+|---|---|---|
+| A process with distinct steps the reader should follow one at a time (a request across services, a sequence diagram) | **Steps**: Back, Next and an optional Play button. The current step's arrow animates and its caption shows in the panel; later steps are dimmed | Wrap each step's arrow and label in `<g data-step="N">`, and add one `<li data-caption>` per step, in order |
+| Alternative paths through the same diagram (normal flow and a failure, before and after) | **Scenarios**: a segmented switch. Parts not involved in the selected scenario are dimmed | `data-scenarios="key:Label\|key2:Label 2"` on the card, `data-scenario="key"` (space-separated for several) on the SVG groups that belong to a scenario, and one `<li data-caption="key"><strong>Label:</strong> ...</li>` per scenario |
+| Something continuous (data flowing along a path, a queue draining) | **Flow**: a dashed line moving along the arrow | Add `dg-flow` to the arrow path (`dg-flow danger` for failure paths) |
 
 Rules:
-- Prefer reader-controlled steppers over autoplay. People read at different speeds.
+- The reader controls the pace. Play is a button the reader presses, it stops at the last step, and nothing animates on its own except flow lines.
 - Every animation must make sense as a still frame, and the document must make sense without it: the steps also appear as text.
 - Respect `prefers-reduced-motion`: the template turns animations off for those readers. Keep it that way.
 - Animate with CSS and a few lines of plain JavaScript. No libraries, no external requests.

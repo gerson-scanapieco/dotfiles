@@ -69,11 +69,11 @@ Load `references/writing.md`, `references/styleguide.md` and `references/visuals
 
 1. **Inverted pyramid.** The first paragraph holds the core answer or conclusion, so a reader knows within 15 seconds whether they are in the right document. Every section and every paragraph also leads with its point.
 2. **Informative headings.** Headings say something ("How authentication tokens expire", not "Details"), and read in order they tell the story on their own.
-3. **Tight visual rhythm.** One point per paragraph, three to four lines at most. Bullets for unordered items, numbered lists for steps, tables for multi-variable comparisons. No walls of text.
+3. **Tight visual rhythm.** One point per paragraph, three to four lines at most, and a change of medium (diagram, example, list, table) every two to three paragraphs. No walls of text.
 4. **Match the audience.** For non-technical readers, no unexplained jargon and no code. For technical readers, precise terms and real names, still without filler.
-5. **Precise language.** Active voice with a named actor, one term per concept used everywhere, and no minimizing words ("simply", "just", "easily", "obviously").
+5. **Precise language.** Active voice with a named actor, one term per concept used everywhere, and no minimizing words ("simply", "just", "easily", "obviously"). Monospace only for literal system artifacts (API fields, config keys, commands, status codes, enum states), never for emphasis.
 6. **Concrete examples.** Pair every abstract rule or claim with a real payload, code snippet or user scenario from this project.
-7. **Pick components by the shape of the information** (see `references/structure.md`): tables for items that share attributes, diagrams for flows and relationships, collapsible sections for detail only some readers need, lists only for short parallel items.
+7. **Pick components by the shape of the information** (see `references/structure.md`): always a table when comparing two or more options across several criteria, diagrams for flows and relationships, collapsible sections or tabs for deep tangents only some readers need, lists only for short parallel items.
 8. **Diagrams do one job.** One level of abstraction per diagram, every arrow labelled with a verb ("sends webhook").
 9. **Present tense, current state.** Describe how things are, not how they came to be, unless the history is the point.
 10. **Follow the house style** in `references/styleguide.md` so this document looks like every other one this skill produces.
@@ -86,6 +86,9 @@ Before publishing, re-read the document as the target reader and fix what fails.
 - Do the headings alone, in order, tell the story? Is any heading a vague label such as "Overview" or "Details"?
 - Can a reader who reads only the first sentence of each paragraph follow the argument?
 - Is any paragraph longer than four lines, or any list item longer than one line? Split it, or turn it into a table or a section.
+- Are there more than three paragraphs in a row with no diagram, example, list or table between them?
+- Is a comparison of options written as prose instead of a table? Is a deep tangent (schema, proof, legacy note) in the main flow instead of a collapsible?
+- Is monospace used for anything other than a literal system artifact?
 - Is there a term the audience might not know that is not defined? Is any concept called by two names, or one name used for two concepts?
 - Is there passive voice that hides who acts, or a minimizing word ("simply", "just", "easily", "obviously")?
 - Does every abstract claim have a concrete example next to it?
