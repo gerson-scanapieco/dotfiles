@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a refund reaches the customer's bank</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --border: #e4e4e7;
+  --text: #18181b;
+  --muted: #52525b;
+  --faint: #a1a1aa;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --accent-text: #1e1b4b;
+
+  --blue-bg: #eff6ff;   --blue-bd: #3b82f6;
+  --gray-bg: #f4f4f5;   --gray-bd: #a1a1aa;
+  --green-bg: #ecfdf5;  --green-bd: #059669;
+  --yellow-bg: #fffbeb; --yellow-bd: #d97706;
+  --red-bg: #fef2f2;    --red-bd: #dc2626;
+
+  --dg-primary-fill: #eef2ff;  --dg-primary-stroke: #4f46e5;  --dg-primary-text: #1e1b4b;
+  --dg-neutral-fill: #f4f4f5;  --dg-neutral-stroke: #71717a;  --dg-neutral-text: #18181b;
+  --dg-external-fill: #ffffff; --dg-external-stroke: #a1a1aa; --dg-external-text: #3f3f46;
+  --dg-store-fill: #ecfdf5;    --dg-store-stroke: #059669;    --dg-store-text: #064e3b;
+  --dg-danger-fill: #fef2f2;   --dg-danger-stroke: #dc2626;   --dg-danger-text: #7f1d1d;
+
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --measure: 70ch;
+  --radius: 10px;
+  --space: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111113;
+    --surface: #1a1a1e;
+    --border: #2e2e33;
+    --text: #ececef;
+    --muted: #a1a1aa;
+    --faint: #71717a;
+    --accent: #818cf8;
+    --accent-soft: #1e1b4b;
+    --accent-text: #e0e7ff;
+
+    --blue-bg: #0f1d33;   --blue-bd: #60a5fa;
+    --gray-bg: #1f1f23;   --gray-bd: #71717a;
+    --green-bg: #0b2620;  --green-bd: #34d399;
+    --yellow-bg: #2a1f0a; --yellow-bd: #fbbf24;
+    --red-bg: #2c1212;    --red-bd: #f87171;
+
+    --dg-primary-fill: #1e1b4b;  --dg-primary-stroke: #818cf8;  --dg-primary-text: #e0e7ff;
+    --dg-neutral-fill: #27272a;  --dg-neutral-stroke: #a1a1aa;  --dg-neutral-text: #f4f4f5;
+    --dg-external-fill: #111113; --dg-external-stroke: #71717a; --dg-external-text: #d4d4d8;
+    --dg-store-fill: #0b2620;    --dg-store-stroke: #34d399;    --dg-store-text: #d1fae5;
+    --dg-danger-fill: #2c1212;   --dg-danger-stroke: #f87171;   --dg-danger-text: #fee2e2;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.65 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: var(--measure); margin: 0 auto; padding: calc(var(--space) * 8) calc(var(--space) * 3) calc(var(--space) * 12); }
+main > .wide { max-width: min(100vw - 48px, 1000px); margin-left: 50%; transform: translateX(-50%); width: max-content; }
+
+h1, h2, h3 { line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: 2.1rem; margin: 0 0 calc(var(--space) * 1.5); }
+h2 { font-size: 1.45rem; margin: calc(var(--space) * 7) 0 calc(var(--space) * 1.5); padding-top: calc(var(--space) * 2); border-top: 1px solid var(--border); }
+h3 { font-size: 1.12rem; margin: calc(var(--space) * 4) 0 var(--space); }
+p, ul, ol { margin: 0 0 calc(var(--space) * 2); }
+li { margin: calc(var(--space) * 0.5) 0; }
+li::marker { color: var(--faint); }
+a { color: var(--accent); text-underline-offset: 3px; }
+strong { font-weight: 650; }
+hr { border: 0; border-top: 1px solid var(--border); margin: calc(var(--space) * 5) 0; }
+
+.meta { color: var(--muted); font-size: 0.92rem; margin-bottom: calc(var(--space) * 4); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.meta > span + span::before { content: "·"; margin-right: 10px; color: var(--faint); }
+
+.badge { display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; padding: 2px 9px; border-radius: 999px; border: 1px solid; vertical-align: middle; }
+.badge.draft, .badge.superseded { color: var(--muted); border-color: var(--gray-bd); background: var(--gray-bg); }
+.badge.proposed { color: var(--blue-bd); border-color: var(--blue-bd); background: var(--blue-bg); }
+.badge.accepted, .badge.on-track { color: var(--green-bd); border-color: var(--green-bd); background: var(--green-bg); }
+.badge.at-risk { color: var(--yellow-bd); border-color: var(--yellow-bd); background: var(--yellow-bg); }
+.badge.off-track { color: var(--red-bd); border-color: var(--red-bd); background: var(--red-bg); }
+
+.callout { margin: calc(var(--space) * 3) 0; padding: calc(var(--space) * 2) calc(var(--space) * 2.5); border-radius: var(--radius); border-left: 4px solid; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; }
+.callout::before { font-size: 1.1rem; line-height: 1.6; }
+.callout > * { grid-column: 2; margin-bottom: var(--space); }
+.callout > :last-child { margin-bottom: 0; }
+.callout .label { font-weight: 650; margin-right: 4px; }
+.callout.summary { background: var(--blue-bg); border-color: var(--blue-bd); font-size: 1.05rem; }
+.callout.summary::before { content: "💡"; }
+.callout.note { background: var(--gray-bg); border-color: var(--gray-bd); }
+.callout.note::before { content: "📝"; }
+.callout.decision { background: var(--green-bg); border-color: var(--green-bd); }
+.callout.decision::before { content: "✅"; }
+.callout.warning { background: var(--yellow-bg); border-color: var(--yellow-bd); }
+.callout.warning::before { content: "⚠️"; }
+.callout.risk { background: var(--red-bg); border-color: var(--red-bd); }
+.callout.risk::before { content: "🚩"; }
+
+.table-wrap { overflow-x: auto; margin: calc(var(--space) * 3) 0; border: 1px solid var(--border); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+th { background: var(--surface); font-weight: 650; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 550; }
+td .good { color: var(--green-bd); font-weight: 600; }
+td .ok { color: var(--yellow-bd); font-weight: 600; }
+td .bad { color: var(--red-bd); font-weight: 600; }
+th.chosen, td.chosen { background: var(--accent-soft); }
+
+details { margin: calc(var(--space) * 2) 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+details > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸"; color: var(--faint); transition: transform 0.15s; display: inline-block; }
+details[open] > summary::before { transform: rotate(90deg); }
+details > summary .kind { color: var(--muted); font-weight: 500; }
+details > .body { padding: 0 16px 8px 36px; }
+
+code { font-family: var(--mono); font-size: 0.88em; background: var(--surface); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; }
+pre { font-family: var(--mono); font-size: 0.86rem; line-height: 1.55; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; margin: calc(var(--space) * 2) 0 calc(var(--space) * 3); }
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+pre .add { color: var(--green-bd); }
+pre .del { color: var(--red-bd); }
+
+figure { margin: calc(var(--space) * 4) 0; }
+figure svg { display: block; width: 100%; height: auto; max-height: 520px; }
+figcaption { color: var(--muted); font-size: 0.92rem; margin-top: calc(var(--space) * 1.5); text-align: center; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: calc(var(--space) * 2); margin: calc(var(--space) * 3) 0; }
+.stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat .value { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.stat .value small { font-size: 0.95rem; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.stat .what { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+.dg-primary { fill: var(--dg-primary-fill); stroke: var(--dg-primary-stroke); stroke-width: 2; }
+.dg-neutral { fill: var(--dg-neutral-fill); stroke: var(--dg-neutral-stroke); stroke-width: 1.5; }
+.dg-external { fill: var(--dg-external-fill); stroke: var(--dg-external-stroke); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.dg-store { fill: var(--dg-store-fill); stroke: var(--dg-store-stroke); stroke-width: 1.5; }
+.dg-danger { fill: var(--dg-danger-fill); stroke: var(--dg-danger-stroke); stroke-width: 1.5; }
+.dg-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.dg-arrow.danger { stroke: var(--dg-danger-stroke); stroke-dasharray: 5 4; }
+.dg-head { fill: var(--muted); }
+.dg-label { font: 600 14px var(--font); fill: var(--text); text-anchor: middle; dominant-baseline: middle; }
+.dg-edge { font: 13px var(--font); fill: var(--muted); text-anchor: middle; }
+.dg-primary + .dg-label, .dg-label.primary { fill: var(--dg-primary-text); }
+.dg-flow { stroke-dasharray: 6 10; animation: dg-flow 1.6s linear infinite; }
+@keyframes dg-flow { to { stroke-dashoffset: -32; } }
+
+.stepper [data-step] { transition: opacity 0.25s, filter 0.25s; }
+.stepper.running [data-step]:not(.active) { opacity: 0.25; }
+.stepper .controls { display: flex; align-items: center; gap: 12px; margin-top: calc(var(--space) * 2); }
+.stepper button { font: 600 0.88rem var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.stepper button:hover { border-color: var(--accent); }
+.stepper button:disabled { opacity: 0.4; cursor: default; }
+.stepper .caption { flex: 1; color: var(--muted); font-size: 0.94rem; min-height: 1.5em; }
+.stepper ol.steps { margin-top: calc(var(--space) * 2); }
+.stepper.js ol.steps { display: none; }
+
+nav.toc { font-size: 0.92rem; margin: 0 0 calc(var(--space) * 4); }
+nav.toc ol { padding-left: 20px; margin: 0; }
+nav.toc li { margin: 2px 0; }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  main { padding-top: calc(var(--space) * 4); }
+  h1 { font-size: 1.7rem; }
+  main > .wide { width: auto; max-width: none; margin-left: 0; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  details { border: 0; background: none; }
+  details > .body { padding-left: 0; }
+  details:not([open]) > .body { display: block; }
+  .stepper .controls { display: none; }
+  .stepper.js ol.steps { display: block; }
+  .stepper.running [data-step] { opacity: 1 !important; }
+  h2 { break-after: avoid; }
+  figure, table, .callout { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>How a refund reaches the customer's bank</h1>
+  <div class="meta">
+    <span>For: Support team</span>
+    <span>Owner: Payments</span>
+    <span>11 Dec 2026</span>
+    <span><span class="badge accepted">Accepted</span></span>
+  </div>
+</header>
+
+<div class="callout summary">
+  <p><span class="label">Summary</span> A refund issued before 6 pm reaches the customer's bank the next business day. The delay comes from the nightly bank batch, not from our system, so support cannot speed it up.</p>
+</div>
+
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#flow">Every refund goes through the nightly batch</a></li>
+    <li><a href="#parts">Three parts handle a refund</a></li>
+    <li><a href="#limits">What can delay a refund</a></li>
+  </ol>
+</nav>
+
+<div class="stats">
+  <div class="stat"><div class="value">1<small>day</small></div><div class="what">Typical time to the customer's bank</div></div>
+  <div class="stat"><div class="value">6<small>pm</small></div><div class="what">Daily cut-off for the batch</div></div>
+  <div class="stat"><div class="value">99.6<small>%</small></div><div class="what">Refunds settled on the first try</div></div>
+</div>
+
+<h2 id="flow">Every refund goes through the nightly batch</h2>
+
+<p>When an agent issues a refund, our system records it right away, but the money only moves when the bank batch runs at night.</p>
+
+<div class="stepper">
+  <figure>
+    <svg viewBox="0 0 804 112" role="img" aria-label="A refund moves from the support app to the refund service, waits in the nightly batch, then reaches the customer's bank">
+      <title>Refund flow</title>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <g data-step="1">
+        <rect class="dg-neutral" x="8" y="32" width="140" height="56" rx="10"/>
+        <text class="dg-label" x="78" y="60">Support app</text>
+      </g>
+      <g data-step="2">
+        <path class="dg-arrow" d="M148 60H224" marker-end="url(#arrow)"/>
+        <text class="dg-edge" x="186" y="48">creates</text>
+        <rect class="dg-primary" x="224" y="32" width="140" height="56" rx="10"/>
+        <text class="dg-label primary" x="294" y="60">Refund service</text>
+      </g>
+      <g data-step="3">
+        <path class="dg-arrow dg-flow" d="M364 60H440" marker-end="url(#arrow)"/>
+        <text class="dg-edge" x="402" y="48">queues</text>
+        <path class="dg-store" d="M440 40a70 10 0 0 0 140 0v40a70 10 0 0 1-140 0z M440 40a70 10 0 0 1 140 0"/>
+        <text class="dg-label" x="510" y="66">Nightly batch</text>
+      </g>
+      <g data-step="4">
+        <path class="dg-arrow" d="M580 60H656" marker-end="url(#arrow)"/>
+        <text class="dg-edge" x="618" y="48">sends</text>
+        <rect class="dg-external" x="656" y="32" width="140" height="56" rx="10"/>
+        <text class="dg-label" x="726" y="60">Customer's bank</text>
+      </g>
+    </svg>
+    <figcaption>The batch is the only slow step: everything before it takes seconds.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li data-caption>An agent issues the refund in the support app.</li>
+    <li data-caption>The refund service records it and confirms to the agent within seconds.</li>
+    <li data-caption>The refund waits in the nightly batch, which collects every refund issued before 6 pm.</li>
+    <li data-caption>The bank receives the batch overnight and credits the customer the next business day.</li>
+  </ol>
+</div>
+
+<h2 id="parts">Three parts handle a refund</h2>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Part</th><th>What it does</th><th>Who owns it</th></tr></thead>
+    <tbody>
+      <tr><td>Support app</td><td>Where agents issue refunds and see their status</td><td>Support tools team</td></tr>
+      <tr><td>Refund service</td><td>Checks the refund is allowed and records it</td><td>Payments</td></tr>
+      <tr><td>Nightly batch</td><td>Sends all of the day's refunds to the bank at once</td><td>Payments</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<details>
+  <summary><span class="kind">Technical details:</span> how the batch is scheduled</summary>
+  <div class="body">
+    <p>The batch job runs at 18:00 UTC and picks up every refund in the <code>pending</code> state.</p>
+<pre><code>schedule: "0 18 * * *"
+job: RefundBatchWorker</code></pre>
+  </div>
+</details>
+
+<h2 id="limits">What can delay a refund</h2>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Situation</th><th>Effect</th><th>What support can do</th></tr></thead>
+    <tbody>
+      <tr><td>Issued after 6 pm</td><td><span class="ok">One extra day</span></td><td>Tell the customer the expected date</td></tr>
+      <tr><td>Weekend or bank holiday</td><td><span class="ok">Waits for the next business day</span></td><td>Tell the customer the expected date</td></tr>
+      <tr><td>Bank rejects the refund</td><td><span class="bad">Refund returns to us in 3 to 5 days</span></td><td>Escalate to Payments</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout warning">
+  <p><span class="label">Warning</span> Issuing the same refund twice to "speed it up" sends the money twice. Check the refund status first.</p>
+</div>
+
+</main>
+<script>
+document.querySelectorAll('.stepper').forEach(function (stepper) {
+  var parts = Array.prototype.slice.call(stepper.querySelectorAll('[data-step]'));
+  var captions = Array.prototype.slice.call(stepper.querySelectorAll('[data-caption]')).map(function (li) { return li.textContent; });
+  var total = parts.reduce(function (max, el) { return Math.max(max, +el.dataset.step); }, 0);
+  if (!total) return;
+  var current = 0;
+  var controls = document.createElement('div');
+  controls.className = 'controls';
+  controls.innerHTML = '<button type="button" data-prev>Back</button><span class="caption" aria-live="polite"></span><button type="button" data-next>Start</button>';
+  stepper.appendChild(controls);
+  stepper.classList.add('js');
+  var prev = controls.querySelector('[data-prev]');
+  var next = controls.querySelector('[data-next]');
+  var caption = controls.querySelector('.caption');
+  function render() {
+    stepper.classList.toggle('running', current > 0);
+    parts.forEach(function (el) { el.classList.toggle('active', +el.dataset.step <= current); });
+    caption.textContent = current ? current + ' / ' + total + ' — ' + (captions[current - 1] || '') : 'Step through the flow.';
+    prev.disabled = current === 0;
+    next.textContent = current === 0 ? 'Start' : current === total ? 'Show all' : 'Next';
+  }
+  next.addEventListener('click', function () { current = current === total ? 0 : current + 1; render(); });
+  prev.addEventListener('click', function () { current = Math.max(0, current - 1); render(); });
+  render();
+});
+</script>
+</body>
+</html>

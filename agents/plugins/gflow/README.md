@@ -13,6 +13,7 @@ My development flow as a plugin: scope work in Linear, plan it, implement it, re
 | `watch-pr` | Polls a PR every 5 minutes, assesses new feedback and addresses it after approval (max 3 loops) |
 | `address-pr-threads` | Assesses unresolved review threads and review-body remarks on the current branch's PR, then addresses them after approval |
 | `explain` | Explains code, a file or a concept in plain language for a non-technical reader |
+| `doc` | Writes a readable document (explainer, concept, decision record, trade-off analysis, proposal, guide) for a chosen audience with a consistent style guide, structure, diagrams and HTML design system, and publishes it to Notion, Linear, Google Docs, an HTML page or any other destination |
 | `create-verification-skill` | Generates a project-local `verify-<app>` skill that launches and drives the app and captures proof |
 | `maintain-verification-skill` | Periodic audit of a verification skill and its feature map against the source and a live run |
 | `setup-checks` | Audits a project's formatters, linters and type checkers, adds the missing ones with you, and wires them into git hooks |
@@ -61,7 +62,7 @@ opencode v2 has no plugin marketplace and its plugins (`plugins` in `opencode.js
 }
 ```
 
-Skills are not namespaced: each ID comes from its directory name, so mention them as `@spec`, `@plan`, `@impl`, `@watch-pr`, `@address-pr-threads`, `@explain`, `@create-verification-skill`, `@maintain-verification-skill`, `@setup-checks`, `@review` and `@gflow`. Alternatively, symlink each skill directory into `~/.agents/skills`, which opencode also scans.
+Skills are not namespaced: each ID comes from its directory name, so mention them as `@spec`, `@plan`, `@impl`, `@watch-pr`, `@address-pr-threads`, `@explain`, `@doc`, `@create-verification-skill`, `@maintain-verification-skill`, `@setup-checks`, `@review` and `@gflow`. Alternatively, symlink each skill directory into `~/.agents/skills`, which opencode also scans.
 
 ## Get started
 
